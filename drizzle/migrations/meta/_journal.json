@@ -8,6 +8,13 @@
       "when": 1791668410900,
       "tag": "0000_private_specialist_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792449396857,
+      "tag": "0001_admin_oversight_and_specialist_management",
+      "breakpoints": true
     }
   ]
 }
