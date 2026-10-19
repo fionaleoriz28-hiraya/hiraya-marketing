@@ -495,6 +495,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_assign_chat: {
+        Args: { chat_id: string; specialist_id: string }
+        Returns: undefined
+      }
+      admin_overview: { Args: never; Returns: Json }
+      admin_set_specialist: {
+        Args: { enabled: boolean; target_user: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
