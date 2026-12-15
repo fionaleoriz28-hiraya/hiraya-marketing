@@ -1,4 +1,3 @@
-// @ts-expect-error bun:test is provided by the Bun runtime
 import { describe, expect, test } from "bun:test";
 import { assertAdminAccess, specialistAccessSchema, chatAssignmentSchema } from "./adminRules";
 

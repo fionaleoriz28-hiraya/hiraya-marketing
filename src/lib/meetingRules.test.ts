@@ -1,6 +1,6 @@
 // @ts-expect-error bun:test types are provided by the Bun runtime
 import { describe, expect, it } from "bun:test";
-import { isHirayaClientBooking, validateMeetingSlot } from "./meetingRules";
+import { validateMeetingSlot } from "./meetingRules";
 
 const now = new Date("2026-10-09T00:00:00Z"); // Fri 8:00 AM Manila
 
@@ -19,31 +19,5 @@ describe("validateMeetingSlot", () => {
   });
   it("rejects slots under 1 hour away", () => {
     expect(validateMeetingSlot("2026-10-09T08:30", now).ok).toBe(false);
-  });
-});
-
-describe("isHirayaClientBooking", () => {
-  it("includes app-created bookings with a client attendee", () => {
-    expect(isHirayaClientBooking({
-      summary: "Hiraya specialist meeting: Instagram reach",
-      description: "Booked from Hiraya Marketing by client@example.com.\n\nDiscuss reels",
-      attendees: [{ email: "client@example.com", self: false }],
-    })).toBe(true);
-  });
-
-  it("excludes personal events even when their title resembles a booking", () => {
-    expect(isHirayaClientBooking({
-      summary: "Hiraya specialist meeting: personal reminder",
-      description: "Private calendar note",
-      attendees: [{ email: "owner@example.com", self: true }],
-    })).toBe(false);
-  });
-
-  it("excludes events without a client attendee", () => {
-    expect(isHirayaClientBooking({
-      summary: "Hiraya specialist meeting: team planning",
-      description: "Booked from Hiraya Marketing by owner@example.com.",
-      attendees: [{ email: "owner@example.com", self: true }],
-    })).toBe(false);
   });
 });

@@ -29,7 +29,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           ad_copy?: string | null
           budget?: number | null
@@ -71,7 +70,6 @@ export type Database = {
           topic: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           contact: string
           created_at?: string
@@ -102,7 +100,6 @@ export type Database = {
           role: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -121,36 +118,35 @@ export type Database = {
       }
       audits: {
         Row: {
-          answers: NonNullable<Json>
+          answers: Json
           created_at: string
-          gaps: NonNullable<Json>
+          gaps: Json
           id: string
-          recommendations: NonNullable<Json>
+          recommendations: Json
           score: number
-          strengths: NonNullable<Json>
+          strengths: Json
           summary: string | null
           user_id: string
         }
-        ComputedFields: never
         Insert: {
-          answers?: NonNullable<Json>
+          answers?: Json
           created_at?: string
-          gaps?: NonNullable<Json>
+          gaps?: Json
           id?: string
-          recommendations?: NonNullable<Json>
+          recommendations?: Json
           score?: number
-          strengths?: NonNullable<Json>
+          strengths?: Json
           summary?: string | null
           user_id: string
         }
         Update: {
-          answers?: NonNullable<Json>
+          answers?: Json
           created_at?: string
-          gaps?: NonNullable<Json>
+          gaps?: Json
           id?: string
-          recommendations?: NonNullable<Json>
+          recommendations?: Json
           score?: number
-          strengths?: NonNullable<Json>
+          strengths?: Json
           summary?: string | null
           user_id?: string
         }
@@ -170,7 +166,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           audience?: string | null
           created_at?: string
@@ -208,7 +203,6 @@ export type Database = {
           sender: string
           sender_id: string | null
         }
-        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -248,7 +242,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           caption?: string
           created_at?: string
@@ -287,7 +280,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           agent_id?: string | null
           created_at?: string
@@ -323,7 +315,6 @@ export type Database = {
           reach: number
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           followers?: number
@@ -360,7 +351,6 @@ export type Database = {
           title: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           comments?: number
           created_at?: string
@@ -397,7 +387,6 @@ export type Database = {
           id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -417,16 +406,15 @@ export type Database = {
       strategies: {
         Row: {
           created_at: string
-          details: NonNullable<Json>
+          details: Json
           id: string
           summary: string | null
           title: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
-          details?: NonNullable<Json>
+          details?: Json
           id?: string
           summary?: string | null
           title: string
@@ -434,7 +422,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          details?: NonNullable<Json>
+          details?: Json
           id?: string
           summary?: string | null
           title?: string
@@ -455,7 +443,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean
           created_at?: string
@@ -489,7 +476,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -513,7 +499,7 @@ export type Database = {
         Args: { chat_id: string; specialist_id: string }
         Returns: undefined
       }
-      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_overview: { Args: never; Returns: Json }
       admin_set_specialist: {
         Args: { enabled: boolean; target_user: string }
         Returns: undefined
