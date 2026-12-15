@@ -3,7 +3,32 @@ export const MEETING_OPEN_HOUR = 9;
 export const MEETING_CLOSE_HOUR = 18;
 export const MEETING_MAX_DAYS_AHEAD = 60;
 
+const HIRAYA_MEETING_SUMMARY_PREFIX = "Hiraya specialist meeting: ";
+const HIRAYA_MEETING_DESCRIPTION_PREFIX = "Booked from Hiraya Marketing by ";
+
 export type SlotResult = { ok: true; start: Date; end: Date } | { ok: false; reason: string };
+
+/** Recognizes app-created client bookings without exposing ordinary calendar events. */
+export function isHirayaClientBooking(event: Record<string, unknown>): boolean {
+  const summary = event["summary"];
+  const description = event["description"];
+  const attendees = event["attendees"];
+  if (
+    typeof summary !== "string" ||
+    !summary.startsWith(HIRAYA_MEETING_SUMMARY_PREFIX) ||
+    typeof description !== "string" ||
+    !description.startsWith(HIRAYA_MEETING_DESCRIPTION_PREFIX) ||
+    !Array.isArray(attendees)
+  ) {
+    return false;
+  }
+
+  return attendees.some((candidate: unknown) => {
+    if (typeof candidate !== "object" || candidate === null) return false;
+    const attendee = candidate as Record<string, unknown>;
+    return attendee["self"] !== true && typeof attendee["email"] === "string" && attendee["email"].length > 0;
+  });
+}
 
 /** localDateTime is "YYYY-MM-DDTHH:mm" in Manila time (UTC+8). */
 export function validateMeetingSlot(localDateTime: string, now: Date): SlotResult {

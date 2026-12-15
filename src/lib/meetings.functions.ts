@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { validateMeetingSlot, MEETING_MINUTES } from "@/lib/meetingRules";
+import { validateMeetingSlot, MEETING_MINUTES, isHirayaClientBooking } from "@/lib/meetingRules";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_calendar/calendar/v3";
 
@@ -83,8 +83,6 @@ export type CalendarItem = {
   attendee: string | null;
 };
 
-const BOOKING_PREFIX = "Hiraya specialist meeting: ";
-
 export const listSpecialistCalendar = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<CalendarItem[]> => {
@@ -104,10 +102,9 @@ export const listSpecialistCalendar = createServerFn({ method: "GET" })
       return `${(name ?? "").slice(0, 2)}•••@${domain}`;
     };
 
-    // Discretion: only Hiraya client bookings are returned; personal calendar
-    // entries never leave the server, and client emails are masked.
+    // Keep filtering server-side: personal calendar events never reach the browser.
     return items
-      .filter((item) => typeof item["summary"] === "string" && (item["summary"] as string).startsWith(BOOKING_PREFIX))
+      .filter(isHirayaClientBooking)
       .map((item) => {
         const start = item["start"] as { date?: string; dateTime?: string } | undefined;
         const end = item["end"] as { date?: string; dateTime?: string } | undefined;
@@ -115,7 +112,7 @@ export const listSpecialistCalendar = createServerFn({ method: "GET" })
         const attendees = (item["attendees"] as Array<{ email?: string; self?: boolean }> | undefined) ?? [];
         return {
           id: String(item["id"]),
-          title: summary.slice(BOOKING_PREFIX.length),
+          title: summary.slice("Hiraya specialist meeting: ".length),
           start: start?.dateTime ?? start?.date ?? "",
           end: end?.dateTime ?? end?.date ?? "",
           isAllDay: !start?.dateTime,
