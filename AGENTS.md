@@ -47,6 +47,7 @@ Do not make assumptions about the production environment. Inspect the repository
 - Respect Row Level Security.
 - Validate authorization server-side for protected operations.
 - Never expose `SUPABASE_SERVICE_ROLE_KEY` to browser code.
+- Keep administrator data and specialist-role changes behind authenticated server functions that re-check roles; client-side role reads only control navigation.
 - Never place server secrets in `VITE_` environment variables.
 - Browser-safe Supabase configuration uses `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 - Server-only secrets include `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `STRIPE_SECRET_KEY`, and `STRIPE_WEBHOOK_SECRET`.

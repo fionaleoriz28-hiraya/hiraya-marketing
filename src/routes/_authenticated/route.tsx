@@ -10,13 +10,14 @@ import {
   LogOut,
   MessageCircle,
   Search,
+  ShieldCheck,
   Store,
 } from "lucide-react";
 
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useIsAgent } from "@/lib/chat";
+import { useIsAdmin, useIsAgent } from "@/lib/chat";
 import { useSubscription, canAccess, type Feature } from "@/lib/entitlements";
 import { FeatureGate } from "@/components/feature-gate";
 import { WelcomeTour } from "@/components/WelcomeTour";
@@ -38,12 +39,17 @@ const nav = [
 function AuthenticatedLayout() {
   const { user, loading, signOut } = useAuth();
   const { data: isAgent } = useIsAgent();
+  const { data: isAdmin } = useIsAdmin();
   const { data: subscription, isLoading: subscriptionLoading } = useSubscription();
   const plan = subscription?.plan ?? "free";
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const requiredFeature: Feature | null = pathname.startsWith("/engagement") ? "engagement" : pathname.startsWith("/planner") ? "planner" : pathname.startsWith("/strategy") ? "strategy" : pathname.startsWith("/assistant") ? "assistant" : pathname.startsWith("/agent") ? (isAgent ? null : "live-agent") : null;
-  const visibleNav = [...nav.filter((item) => !("feature" in item) || canAccess(plan, item.feature)), ...(isAgent ? [{ to: "/specialist" as const, label: "Specialist", icon: MessageCircle }, { to: "/agent" as const, label: "Live Rep", icon: MessageCircle }] : [])];
+  const visibleNav = [
+    ...nav.filter((item) => !("feature" in item) || canAccess(plan, item.feature)),
+    ...(isAdmin ? [{ to: "/admin" as const, label: "Admin", icon: ShieldCheck }] : []),
+    ...(isAgent ? [{ to: "/specialist" as const, label: "Specialist", icon: MessageCircle }, { to: "/agent" as const, label: "Live Rep", icon: MessageCircle }] : []),
+  ];
 
 
   useEffect(() => {

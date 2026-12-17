@@ -1,3 +1,4 @@
+// @ts-expect-error Bun provides this test module at runtime; Bun types are not included in the app's TypeScript config.
 import { describe, expect, test } from "bun:test";
 import { assertAdminAccess, specialistAccessSchema, chatAssignmentSchema } from "./adminRules";
 

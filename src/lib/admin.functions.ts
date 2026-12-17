@@ -29,7 +29,11 @@ export const assignAdminChat = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     assertAdminAccess(role.data, !!role.error);
-    const { error } = await context.supabase.rpc("admin_assign_chat", { chat_id: data.chatId, specialist_id: data.specialistId });
+    // Supabase's generated RPC type marks UUID arguments as non-null, but PostgreSQL accepts NULL here to unassign a chat.
+    const { error } = await context.supabase.rpc("admin_assign_chat", {
+      chat_id: data.chatId,
+      specialist_id: data.specialistId as string,
+    });
     if (error) throw new Error("We couldn't assign this chat. Please try again.");
     return { ok: true };
   });
