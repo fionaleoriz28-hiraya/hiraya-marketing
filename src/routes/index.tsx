@@ -464,7 +464,7 @@ function Landing() {
             <p className="text-sm font-semibold">Contact</p>
             <div className="mt-3 space-y-2 text-sm text-muted-foreground">
               <a className="block hover:text-foreground" href="mailto:hiraya.marketing2026@outlook.com">hiraya.marketing2026@outlook.com</a>
-              <a className="block hover:text-foreground" href="tel:+639348231136">09348231136</a>
+              <a className="block hover:text-foreground" href="tel:+639340266477">0934 026 6477</a>
               <a
                 className="block hover:text-foreground"
                 href="https://www.facebook.com/profile.php?id=61594120709243"
