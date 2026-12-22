@@ -36,6 +36,20 @@
       "when": 1797937969684,
       "tag": "0004_optimize_support_access_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797938221796,
+      "tag": "0005_preserve_pro_conversation_updates",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797938244145,
+      "tag": "0006_merge_conversation_update_permissions",
+      "breakpoints": true
     }
   ]
 }
