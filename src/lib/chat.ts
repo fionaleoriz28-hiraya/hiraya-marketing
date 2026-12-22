@@ -161,10 +161,10 @@ export function useSetMode() {
       mode: "ai" | "agent";
       systemNote?: string;
     }) => {
-      const { error } = await supabase
-        .from("conversations")
-        .update({ mode, ...(mode === "ai" ? { agent_id: null } : {}) })
-        .eq("id", conversationId);
+      const { error } = await supabase.rpc("set_conversation_mode", {
+        _conversation_id: conversationId,
+        _mode: mode,
+      });
       if (error) throw error;
 
       if (systemNote) {

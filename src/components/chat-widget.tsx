@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { askAssistant } from "@/lib/ai.functions";
 import { friendlyError, toAiBusiness, useBusiness } from "@/lib/business";
 import { useMessages, useMyConversation, useSendMessage, useSetMode } from "@/lib/chat";
+import { useCanAccess } from "@/lib/entitlements";
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -24,6 +25,7 @@ export function ChatWidget() {
   const sendMessage = useSendMessage();
   const setMode = useSetMode();
   const ask = useServerFn(askAssistant);
+  const { allowed: canUseLiveRep } = useCanAccess("live-agent");
 
   const withAgent = conversation?.mode === "agent";
   const agentJoined = withAgent && !!conversation?.agent_id;
@@ -152,7 +154,7 @@ export function ChatWidget() {
               {withAgent ? (
                 <span className="text-xs text-muted-foreground">Talking with a specialist</span>
               ) : (
-                <Button variant="ghost" size="sm" onClick={() => setPersonOpen(true)}>
+                <Button variant="ghost" size="sm" onClick={() => setPersonOpen(true)} disabled={!canUseLiveRep}>
                   <Headset className="mr-2 h-3.5 w-3.5" />
                   Talk to a person
                 </Button>

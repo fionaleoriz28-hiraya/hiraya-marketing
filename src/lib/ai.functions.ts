@@ -3,6 +3,7 @@ import { streamText, Output, NoObjectGeneratedError } from "ai";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assistantHistorySchema, hasGrowthInsightsAccess } from "./aiSecurityRules";
 
 const businessSchema = z.object({
   name: z.string().default("this business"),
@@ -115,11 +116,25 @@ const growthInsightsSchema = z.object({
 export const generateGrowthInsights = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ business: businessSchema, snapshots: z.array(z.object({ period: z.string(), platform: z.string(), followers: z.number(), reach: z.number(), leads: z.number() })).max(120), posts: z.array(z.object({ title: z.string(), platform: z.string(), reach: z.number(), likes: z.number(), comments: z.number(), shares: z.number() })).max(120) }).parse(data))
-  .handler(async ({ data }) => runStructured(growthInsightsSchema, [businessBrief(data.business), "", "Analyze the owner's recorded marketing growth data.", `Growth snapshots (JSON): ${JSON.stringify(data.snapshots)}`, `Recent post performance (JSON): ${JSON.stringify(data.posts)}`, "Do not invent missing data or claim causation. Explain the clearest patterns and limitations in 2-3 sentences.", "Give 3-5 prioritized actions. Each needs a short title, one concrete action, and the metric to monitor.", "Finish with one low-cost experiment containing a hypothesis, action, duration and success signal. Keep the recommendations practical for a small business."].join("\n")));
+  .handler(async ({ data, context }) => {
+    const { data: subscriptionData, error } = await context.supabase
+      .from("subscriptions" as never)
+      .select("plan,status")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (error) throw new Error("Could not verify your subscription. Please try again.");
+
+    const subscription = subscriptionData as { plan?: unknown; status?: unknown } | null;
+    if (!hasGrowthInsightsAccess(subscription?.plan, subscription?.status)) {
+      throw new Error("Advanced growth insights require an active Growth or Pro subscription.");
+    }
+
+    return runStructured(growthInsightsSchema, [businessBrief(data.business), "", "Analyze the owner's recorded marketing growth data.", `Growth snapshots (JSON): ${JSON.stringify(data.snapshots)}`, `Recent post performance (JSON): ${JSON.stringify(data.posts)}`, "Do not invent missing data or claim causation. Explain the clearest patterns and limitations in 2-3 sentences.", "Give 3-5 prioritized actions. Each needs a short title, one concrete action, and the metric to monitor.", "Finish with one low-cost experiment containing a hypothesis, action, duration and success signal. Keep the recommendations practical for a small business."].join("\n"));
+  });
 
 export const askAssistant = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => z.object({ business: businessSchema, history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) })).max(10).default([]), question: z.string().trim().min(1).max(2000) }).parse(data))
+  .inputValidator((data: unknown) => z.object({ business: businessSchema, history: assistantHistorySchema, question: z.string().trim().min(1).max(2000) }).parse(data))
   .handler(async ({ data, context }) => {
     await requireStarterOrPro(context);
     const { createHirayaAiProvider, getGatewayKey, HIRAYA_MODEL, HIRAYA_PROVIDER_OPTIONS } = await import("./ai-gateway.server");

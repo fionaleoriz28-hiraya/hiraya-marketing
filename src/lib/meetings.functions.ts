@@ -36,6 +36,17 @@ export const bookSpecialistMeeting = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { data: hasActivePro, error: entitlementError } = await context.supabase.rpc(
+      "has_active_pro_subscription",
+    );
+    if (entitlementError) {
+      console.error("Live Rep entitlement check failed:", entitlementError);
+      throw new Error("We couldn't verify your Live Rep access. Please try again.");
+    }
+    if (!hasActivePro) {
+      throw new Error("Booking a specialist meeting requires an active Pro subscription.");
+    }
+
     const slot = validateMeetingSlot(data.localDateTime, new Date());
     if (!slot.ok) throw new Error(slot.reason);
 

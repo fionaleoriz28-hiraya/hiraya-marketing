@@ -518,12 +518,20 @@ export type Database = {
         Args: { enabled: boolean; target_user: string }
         Returns: undefined
       }
+      has_active_pro_subscription: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      set_conversation_mode: {
+        Args: { _conversation_id: string; _mode: string }
+        Returns: undefined
       }
     }
     Enums: {

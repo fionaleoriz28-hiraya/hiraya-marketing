@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { hasActiveProSubscription } from "@/lib/subscriptionRules";
 
 export type Plan = "free" | "starter" | "growth" | "pro";
 
@@ -69,5 +70,10 @@ export function useSubscription() {
 
 export function useCanAccess(feature: Feature) {
   const query = useSubscription();
-  return { ...query, allowed: canAccess((query.data?.plan ?? "free") as Plan, feature) };
+  const subscription = query.data as { plan?: unknown; status?: unknown } | undefined;
+  const allowed =
+    canAccess((query.data?.plan ?? "free") as Plan, feature) &&
+    (feature !== "live-agent" ||
+      hasActiveProSubscription(subscription?.plan, subscription?.status));
+  return { ...query, allowed };
 }
