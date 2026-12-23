@@ -17,7 +17,7 @@ export function AgentReplyNotifier() {
   useEffect(() => {
     if (!conversationId) return;
     const channel = supabase
-      .channel(`notify-${conversationId}`)
+      .channel(`notify-${conversationId}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "chat_messages", filter: `conversation_id=eq.${conversationId}` },

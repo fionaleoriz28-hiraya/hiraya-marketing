@@ -98,7 +98,7 @@ export function useMyConversation() {
     const id = query.data?.id;
     if (!id) return;
     const channel = supabase
-      .channel(`conversation-${id}`)
+      .channel(`conversation-${id}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "conversations", filter: `id=eq.${id}` },
@@ -134,7 +134,7 @@ export function useAgentInbox() {
 
   useEffect(() => {
     const channel = supabase
-      .channel("agent-inbox")
+      .channel(`agent-inbox-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "conversations" }, () => {
         void queryClient.invalidateQueries({ queryKey: ["agent-inbox"] });
       })
@@ -219,7 +219,7 @@ export function useMessages(conversationId: string | undefined) {
   useEffect(() => {
     if (!conversationId) return;
     const channel = supabase
-      .channel(`messages-${conversationId}`)
+      .channel(`messages-${conversationId}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         {
