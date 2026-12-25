@@ -5,7 +5,7 @@ import { hasActiveProSubscription } from "@/lib/subscriptionRules";
 
 export type Plan = "free" | "starter" | "growth" | "pro";
 
-export type Feature = "dashboard" | "audit" | "growth" | "planner" | "strategy" | "assistant" | "live-agent" | "engagement";
+export type Feature = "dashboard" | "audit" | "growth" | "planner" | "strategy" | "assistant" | "specialist-meetings" | "engagement";
 
 export const PLAN_LEVEL: Record<Plan, number> = {
   free: 0,
@@ -23,7 +23,7 @@ export const FEATURE_REQUIREMENTS: Record<Feature, Requirement> = {
   planner: "starter",
   strategy: "starter",
   assistant: "starter",
-  "live-agent": "pro",
+  "specialist-meetings": "pro",
   engagement: "unavailable",
 };
 
@@ -31,7 +31,7 @@ export const PLAN_FEATURES = {
   free: ["Dashboard", "Marketing Audit", "Growth Tracking"],
   starter: ["Dashboard", "Marketing Audit", "Growth Tracking", "Content Planner", "Strategy & Ads", "AI Marketing Assistant"],
   growth: ["Dashboard", "Marketing Audit", "Growth Tracking", "Content Planner", "Strategy & Ads", "AI Marketing Assistant", "Advanced Growth Insights", "Higher Usage Limits"],
-  pro: ["Dashboard", "Marketing Audit", "Growth Tracking", "Content Planner", "Strategy & Ads", "AI Marketing Assistant", "Live Rep"],
+  pro: ["Dashboard", "Marketing Audit", "Growth Tracking", "Content Planner", "Strategy & Ads", "AI Marketing Assistant", "Specialist meetings"],
 } as const;
 
 function normalizePlan(value: unknown): Plan {
@@ -43,6 +43,13 @@ export function canAccess(plan: Plan, feature: Feature) {
   const requirement = FEATURE_REQUIREMENTS[feature];
   if (requirement === "unavailable") return false;
   return PLAN_LEVEL[plan] >= PLAN_LEVEL[requirement];
+}
+
+export function hasFeatureAccess(plan: Plan, status: unknown, feature: Feature) {
+  return (
+    canAccess(plan, feature) &&
+    (feature !== "specialist-meetings" || hasActiveProSubscription(plan, status))
+  );
 }
 
 export function useSubscription() {
@@ -71,9 +78,10 @@ export function useSubscription() {
 export function useCanAccess(feature: Feature) {
   const query = useSubscription();
   const subscription = query.data as { plan?: unknown; status?: unknown } | undefined;
-  const allowed =
-    canAccess((query.data?.plan ?? "free") as Plan, feature) &&
-    (feature !== "live-agent" ||
-      hasActiveProSubscription(subscription?.plan, subscription?.status));
+  const allowed = hasFeatureAccess(
+    (query.data?.plan ?? "free") as Plan,
+    subscription?.status,
+    feature,
+  );
   return { ...query, allowed };
 }
